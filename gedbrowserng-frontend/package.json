@@ -77,7 +77,7 @@
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.16.0",
     "express": "^5.0.0",
-    "express-rate-limit": "8.7.5",
+    "express-rate-limit": "8.7.6",
     "jsdom": "31.0.1",
     "puppeteer": "26.0.0",
     "ts-node": "~10.9.0",
