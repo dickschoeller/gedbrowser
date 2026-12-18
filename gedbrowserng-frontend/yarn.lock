@@ -2003,10 +2003,10 @@
     "@sigstore/core" "^4.0.2"
     "@sigstore/protobuf-specs" "^0.5.2"
 
-"@snyk/protect@1.1309.1":
-  version "1.1309.1"
-  resolved "https://registry.yarnpkg.com/@snyk/protect/-/protect-1.1309.1.tgz#f3cb94ec317584dadc0f848da8e7943df93e271e"
-  integrity sha512-F4hB0cuSag3c7nVh6uEfFXiyITKcVze2hOW2DAOYDgTjU54k+QhMQJI5dHqIEMFTS/r91B/qtDWtqaQTEaArEQ==
+"@snyk/protect@1.1310.0":
+  version "1.1310.0"
+  resolved "https://registry.yarnpkg.com/@snyk/protect/-/protect-1.1310.0.tgz#6078150999293a36f1e7dcd78b8b4bd3f36884ed"
+  integrity sha512-OYRNjH/NHNEQoEw6LE8+UQzSVBhTEdAbjY3pn6jmFKlHCXmgCf5eDw+GaCfUxOCNZMQXQ7mc/Xl6v66NSaPs0Q==
 
 "@standard-schema/spec@^1.0.0":
   version "1.1.0"
