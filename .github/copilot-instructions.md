@@ -29,11 +29,11 @@ mvn clean install
 mvn test                                 # Run unit tests for this module only
 mvn verify                               # Build + test + SonarQube analysis
 
-# Frontend (Angular/TypeScript)
+# Frontend (Angular/TypeScript) - uses yarn
 cd gedbrowserng-frontend
-npm test                                 # Run tests once (via vitest)
-npm run test-watch                       # Run tests in watch mode
-npm run build                            # Build for production
+yarn test                                # Run tests once (via vitest)
+yarn run test-watch                      # Run tests in watch mode
+yarn build                               # Build for production
 mvn clean install                        # Build and install as Maven artifact
 ```
 
@@ -50,16 +50,16 @@ mvn clean install                        # Build and install as Maven artifact
 # Java
 mvn -Dtest=PersonsControllerTest test
 
-# TypeScript
-npm run test -- PersonService.spec.ts
+# TypeScript (yarn)
+yarn test -- PersonService.spec.ts
 # or in watch mode:
-npm run test-watch -- PersonService.spec.ts
+yarn run test-watch -- PersonService.spec.ts
 ```
 
 ### Linting and Code Quality
 ```bash
-# Frontend
-npm run lint                             # ESLint; output: lint-output.json
+# Frontend (yarn)
+yarn lint                                # ESLint; output: lint-output.json
 
 # Java (via Maven): checkstyle, spotbugs, PMD are run automatically during verify
 mvn clean verify                         # Runs all static analysis
@@ -84,7 +84,7 @@ java -jar target/geoservice-*.jar
 
 # Frontend dev server (port 4200) - only needed during frontend development
 cd gedbrowserng-frontend
-npm run start
+yarn start
 # Then navigate to http://localhost:4200/
 ```
 
@@ -301,10 +301,10 @@ describe('PersonService', () => {
 
 ### Development Workflow
 1. Make backend changes in Java modules → `mvn clean install` from module
-2. Make frontend changes in Angular → `npm run start` for dev server (port 4200) or `npm run build` for production
+2. Make frontend changes in Angular → `yarn start` for dev server (port 4200) or `yarn build` for production
 3. After frontend changes, run `mvn clean install` in `gedbrowserng-frontend/` to install artifact
 4. Run main app: `java -jar gedbrowserng/target/gedbrowser-*.jar`
-5. Run all tests: `mvn clean verify` from root
+5. Run all tests: `mvn clean verify` from root (includes frontend yarn test via Maven)
 
 ### Ports and Services
 | Port | Service |
