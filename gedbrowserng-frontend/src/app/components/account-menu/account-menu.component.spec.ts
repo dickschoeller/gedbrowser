@@ -56,9 +56,17 @@ describe('AccountMenuComponent', () => {
     expect(component.user).toBe(user);
   });
 
+  it('should handle null currentUser in ngOnInit', () => {
+    mockUserService.currentUser = null;
+
+    component.ngOnInit();
+
+    expect(component.user).toBeNull();
+  });
+
   it('should return current router url', () => {
     const router: any = TestBed.inject(Router);
-    Object.defineProperty(router, 'url', { get: () => '/profile' });
+    Object.defineProperty(router, 'url', { get: () => '/profile', configurable: true });
 
     expect(component.currentUrl()).toBe('/profile');
   });
@@ -72,5 +80,15 @@ describe('AccountMenuComponent', () => {
 
     expect(mockAuthService.logout).toHaveBeenCalled();
     expect(navigateSpy).toHaveBeenCalledWith(['/dataset/persons']);
+  });
+
+  it('should handle navigation failure after logout', () => {
+    const router: any = TestBed.inject(Router);
+    vi.spyOn(router, 'navigate').mockResolvedValue(false);
+    vi.spyOn(component, 'currentUrl').mockReturnValue('/');
+
+    component.logout();
+
+    expect(mockAuthService.logout).toHaveBeenCalled();
   });
 });

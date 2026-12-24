@@ -11,7 +11,7 @@ describe('GuestGuard', () => {
       currentUser: null
     };
     mockRouter = {
-      navigate: vi.fn()
+      navigate: vi.fn().mockReturnValue(Promise.resolve(true))
     };
 
     guard = new GuestGuard(mockRouter, mockUserService);
@@ -29,6 +29,22 @@ describe('GuestGuard', () => {
 
   it('should deny access and redirect home when user is logged in', () => {
     mockUserService.currentUser = { id: '1', name: 'Test User' };
+
+    expect(guard.canActivate()).toBe(false);
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['/']);
+  });
+
+  it('should handle navigation success', () => {
+    mockUserService.currentUser = { id: '1', name: 'Test User' };
+    mockRouter.navigate.mockReturnValue(Promise.resolve(true));
+
+    guard.canActivate();
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['/']);
+  });
+
+  it('should handle navigation failure', () => {
+    mockUserService.currentUser = { id: '1', name: 'Test User' };
+    mockRouter.navigate.mockReturnValue(Promise.resolve(false));
 
     expect(guard.canActivate()).toBe(false);
     expect(mockRouter.navigate).toHaveBeenCalledWith(['/']);

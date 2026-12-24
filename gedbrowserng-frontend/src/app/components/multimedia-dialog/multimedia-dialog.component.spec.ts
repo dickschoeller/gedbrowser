@@ -79,10 +79,55 @@ describe('MultimediaDialogComponent', () => {
     expect(component.data.files[1].fileUrl).toBe('a');
   });
 
+  it('should handle drop with same index', () => {
+    component.data.files = [
+      { fileUrl: 'a' } as any,
+      { fileUrl: 'b' } as any
+    ];
+    component.drop({ previousIndex: 0, currentIndex: 0 } as any);
+    expect(component.data.files[0].fileUrl).toBe('a');
+  });
+
   it('should report signed-in state from user service', () => {
     mockUserService.currentUser = { id: 'u1' };
     expect(component.hasSignedIn()).toBe(true);
     mockUserService.currentUser = null;
     expect(component.hasSignedIn()).toBe(false);
+  });
+
+  it('should handle hasSignedIn when currentUser is null', () => {
+    mockUserService.currentUser = null;
+    expect(component.hasSignedIn()).toBe(false);
+  });
+
+  it('should handle hasSignedIn when currentUser is undefined', () => {
+    mockUserService.currentUser = undefined;
+    expect(component.hasSignedIn()).toBe(false);
+  });
+
+  it('should handle multiple drop operations in sequence', () => {
+    component.data.files = [
+      { fileUrl: 'a' } as any,
+      { fileUrl: 'b' } as any,
+      { fileUrl: 'c' } as any
+    ];
+    component.drop({ previousIndex: 0, currentIndex: 2 } as any);
+    expect(component.data.files[0].fileUrl).toBe('b');
+    expect(component.data.files[1].fileUrl).toBe('c');
+    expect(component.data.files[2].fileUrl).toBe('a');
+  });
+
+  it('should initialize empty formats array and populate it', () => {
+    component.formats = [];
+    const formats = component.initFormats();
+    expect(formats).toBeDefined();
+    expect(formats.length).toBeGreaterThan(0);
+  });
+
+  it('should initialize empty source types array and populate it', () => {
+    component.sourceTypes = [];
+    const sourceTypes = component.initSourceTypes();
+    expect(sourceTypes).toBeDefined();
+    expect(sourceTypes.length).toBeGreaterThan(0);
   });
 });

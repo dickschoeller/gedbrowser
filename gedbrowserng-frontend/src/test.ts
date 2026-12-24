@@ -1,7 +1,3 @@
-// This file is the main entry point for Vitest setup
-// It initializes the Angular testing environment
-
-// CRITICAL: Import zone.js first, before anything else
 import 'zone.js';
 import 'zone.js/testing';
 
@@ -10,6 +6,7 @@ import {
   BrowserTestingModule,
   platformBrowserTesting
 } from '@angular/platform-browser/testing';
+import { beforeEach } from 'vitest';
 
 // Patch XMLHttpRequest request headers tracking and response handling for templates
 const originalOpen = XMLHttpRequest.prototype.open;
@@ -84,7 +81,17 @@ XMLHttpRequest.prototype.send = function(body?: any) {
 };
 
 // Initialize the Angular testing environment
-getTestBed().initTestEnvironment(
-  BrowserTestingModule,
-  platformBrowserTesting()
-);
+// Guard against multiple initializations when tests run in shared context
+// This can happen with --no-isolate or when setupFiles is run multiple times
+if (!getTestBed().ngModule) {
+  getTestBed().initTestEnvironment(
+    BrowserTestingModule,
+    platformBrowserTesting()
+  );
+}
+
+// Reset TestBed before each test to avoid state pollution between tests
+// This is especially important when running with --no-isolate
+beforeEach(() => {
+  getTestBed().resetTestingModule();
+});
