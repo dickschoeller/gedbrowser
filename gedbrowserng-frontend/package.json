@@ -35,7 +35,7 @@
     "@snyk/protect": "1.1310.0",
     "braces": "^3.0.3",
     "core-js": "3.52.0",
-    "diff": "9.0.0",
+    "diff": "10.0.1",
     "file-saver": "^2.0.2",
     "font-awesome": "^4.7.0",
     "fstream": "^1.0.12",
