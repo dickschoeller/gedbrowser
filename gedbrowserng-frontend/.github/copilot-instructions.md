@@ -2,89 +2,84 @@
 
 ## Overview
 
-This is an **Angular 22** frontend for gedbrowser, a Spring Boot application that displays genealogy data from GEDCOM files using MongoDB. The frontend is built as a standalone web application and packaged as a Maven artifact for integration with the Java backend.
+**gedbrowserng-frontend** is an Angular 22 UI module for the gedbrowser genealogy application. It's a jar that uses Maven & Yarn for dependency management and builds, and is then a dependency of ../gedbrowserng, which bundles the front and back ends.
 
 ## Build, Test, and Lint Commands
 
-### Development Server
+### Full Test & Build Cycle
 ```bash
-npm run start  # or: ng serve
-# Navigate to http://localhost:4200/
+# Complete fresh build and test cycle (clean install, build, lint, test with coverage)
+rm -rf yarn.lock node_modules/ && yarn install && yarn build && yarn lint && yarn test --coverage
 ```
 
-### Build
+### Individual Commands
 ```bash
-npm run build
-# Production output goes to: ui-src/META-INF/resources/
+# Install dependencies
+yarn install
+
+# Run development server (port 4200)
+yarn start
+
+# Build for production
+yarn build
+
+# Run tests once (via vitest)
+yarn test
+
+# Run tests in watch mode
+yarn run test-watch
+
+# Run specific test file
+yarn test -- PersonService.spec.ts
+
+# Run tests with coverage report
+yarn test --coverage
+
+# Linting (ESLint)
+yarn lint
+
+# Check for TypeScript errors
+yarn run type-check
 ```
 
-Build for Maven (installs to local Maven repository):
-```bash
-mvn -DskipTests clean install
+## Technology Stack
+
+- **Framework**: Angular 22 with standalone components
+- **Language**: TypeScript 6.0
+- **Testing**: Vitest (recently migrated from Karma/Jasmine)
+- **UI Libraries**: PrimeNG 22, Angular Material
+- **Reactive**: RxJS for async operations
+- **Linter**: ESLint
+- **Package Manager**: Yarn (not npm)
+
+## Project Structure
+
 ```
-
-### Testing
-**Run all tests once:**
-```bash
-npm test  # or: vitest --run
+src/
+├── app/
+│   ├── components/        # Reusable UI components (dialogs, tables, galleries, menus)
+│   ├── services/          # API services (extend ServiceBase<T>)
+│   ├── models/            # API data models (ApiPerson, ApiSource, etc.)
+│   ├── interfaces/        # Behavioral contracts (RefreshPerson, HasPerson, etc.)
+│   ├── guards/            # Route guards for auth/authorization
+│   ├── utils/             # Helper utilities
+│   ├── bases/             # Base classes for components
+│   └── modules/           # Feature modules
+├── assets/                # Static assets (images, fonts, etc.)
+├── styles/                # Global styles
+├── test.ts                # Vitest setup file
+└── main.ts                # Bootstrap file
 ```
-
-**Run tests in watch mode:**
-```bash
-npm run test-watch  # or: vitest
-```
-
-**Run specific test file:**
-```bash
-vitest --run src/app/services/person.service.spec.ts
-```
-
-**Run with coverage report:**
-```bash
-vitest --coverage --run
-```
-
-### Linting
-```bash
-npm run lint
-# Output: lint-output.json
-```
-
-## Architecture
-
-### Frontend Structure
-- **src/app/components/** - Reusable UI components (dialogs, menus, galleries, etc.)
-- **src/app/services/** - API services inheriting from `ServiceBase<T>`
-- **src/app/models/** - Data models for API objects (`ApiPerson`, `ApiSource`, etc.)
-- **src/app/interfaces/** - Component interfaces for behavior contracts (e.g., `RefreshPerson`, `HasPerson`, `RefreshSource`)
-- **src/app/guards/** - Route guards for authentication/authorization
-- **src/app/utils/** - Utility classes and helpers
-- **src/app/bases/** - Base classes for components
-- **src/app/modules/** - Feature modules
-
-### Key Technologies
-- **Angular 22** with standalone components
-- **TypeScript 6.0**
-- **RxJS** for reactive programming
-- **Vitest** for unit testing (recently migrated from Karma/Jasmine)
-- **ESLint** for linting
-- **PrimeNG 22** for UI components
-- **Angular Material** for additional components
-- **jsdom** for DOM testing environment
-- **Maven frontend-maven-plugin** for Node/Yarn management
-
-### Integration with Backend
-The frontend is built to `ui-src/META-INF/resources/` for production. This output is then packaged as a JAR artifact and included in the Spring Boot `gedbrowserng` application, which serves it at the application root.
 
 ## Key Conventions
 
 ### Services
 - Extend `ServiceBase<T>` where `T` is the API model type
 - Use `@Injectable()` decorator
-- Implement abstract `url(db: string)` method to define the API endpoint
-- Use `HttpClient` with credentials: `{ withCredentials: true }`
+- Implement abstract `url(db: string): string` to define API endpoint
+- Use `HttpClient` with `{ withCredentials: true }` for auth
 - Return Observables from methods
-- Include logging via `console.info()` and `console.error()` with API context
+- Include logging via `console.info()` and `console.error()`
 
 ```typescript
 @Injectable()
@@ -93,90 +88,137 @@ export class PersonService extends ServiceBase<ApiPerson> {
     super(http);
   }
   
-  url(db): string {
+  url(db: string): string {
     return this.baseUrl(db) + '/persons';
   }
 }
 ```
 
-### Testing with Vitest
-- Use `vitest` globals instead of Jasmine (describe, it, expect, beforeEach, etc.)
-- Use `jsdom` environment for DOM testing (configured in vitest.config.ts)
-- Run tests serially (`pool: 'threads', fileParallelism: false`) to avoid zone.js conflicts
-- Coverage thresholds: statements 90%, branches 80%, functions 85%, lines 90%
-- Mock external services using `vi.fn()` from vitest
-
-```typescript
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-
-describe('MyService', () => {
-  let service: MyService;
-  
-  beforeEach(() => {
-    service = new MyService(mockDependencies);
-  });
-  
-  it('should do something', () => {
-    expect(service.method()).toBe(expected);
-  });
-});
-```
-
 ### Components
-- Use standalone components with `standalone: true` and `imports: [...]`
-- Use Angular form reactive patterns with `FormGroup` and `FormControl`
-- Implement lifecycle interfaces (`OnInit`, `OnDestroy`, etc.)
-- Handle subscriptions with explicit unsubscribe or `takeUntil` pattern
-- Use `@Input()` and `@Output()` for component communication
-- PrimeNG components (dialogs, tables, etc.) are primary UI library
+- Use `standalone: true` with explicit `imports: [...]` declarations
+- Implement Angular lifecycle hooks (OnInit, OnDestroy, etc.)
+- Manage subscriptions with explicit unsubscribe or `takeUntil` pattern
+- Use `@Input()` and `@Output()` for communication
+- Component styles: inline in decorator or separate files
+- PrimeNG components (Dialog, Table, Menu, etc.) are primary UI library
 
-### Interfaces and Contracts
-- Create interfaces for component behaviors (e.g., `RefreshPerson`, `HasPerson`)
-- Use interfaces to define contracts that multiple components implement
-- Example: `RefreshPerson` interface ensures a component can refresh its person data
-- Interfaces live in `src/app/interfaces/` with optional corresponding `.spec.ts` files
-
-### Models
-- API models extend or implement `ApiObject` base type
-- Models include GEDCOM-specific properties (string IDs like 'I001', 'F001', etc.)
-- Example models: `ApiPerson`, `ApiSource`, `ApiFamily`
-
-### Styling and CSS
-- Use `src/styles.css` for global styles
-- Component styles defined inline in component `@Component` decorator or external files
-- PrimeNG themes configured via imports
-
-## Recent Changes
-
-### Vitest Migration (Completed)
-- Migrated from Karma/Jasmine to Vitest
-- Configuration: `vitest.config.ts`
-- Tests run serially with single-threaded execution for Angular compatibility
-- Setup file: `src/test.ts` (removed Karma-specific code)
-- Reference: See `VITEST_MIGRATION.md` for detailed changes
-
-## Common Patterns
+### Component Interfaces
+- Create interfaces for behavior contracts (e.g., `RefreshPerson`, `HasPerson`)
+- Multiple components implement same interface to ensure consistency
+- Example: `RefreshPerson` interface ensures components can refresh person data
+- Stored in `src/app/interfaces/` with optional corresponding `.spec.ts` files
 
 ### Dialog Components
 - Use PrimeNG `DialogModule` and `Dialog` service
 - Pass data via dialog config: `this.dialogService.open(MyComponent, { data: {...} })`
-- Access data in component via `@Inject(DynamicDialogConfig) public config`
-- Emit results via `DynamicDialogRef.close(result)`
+- Access data via `@Inject(DynamicDialogConfig) public config`
+- Emit results: `DynamicDialogRef.close(result)`
 
-### Parent-Child Communication
-- Use interfaces to define expected behavior (RefreshPerson, HasPerson, etc.)
-- Components implement interfaces and provide refresh methods
-- Parent calls refresh methods on child component via `@ViewChild()`
+## Testing with Vitest
 
-### Error Handling
-- API errors logged with context (operation, URL, status, message)
-- Use RxJS `catchError()` and `throwError()` for error propagation
-- Console output includes structured error information
+### Configuration
+- **Config file**: `vitest.config.ts`
+- **Setup file**: `src/test.ts`
+- **Pool**: threads with serial file execution (`pool: 'threads', fileParallelism: false`) to avoid zone.js conflicts
+- **Coverage thresholds**: statements 90%, branches 80%, functions 85%, lines 90%
 
-## Important Notes
+### Writing Tests
+```typescript
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 
-- **Credentials**: All HTTP requests include `withCredentials: true` for authentication
-- **Zone.js**: Tests run serially to avoid zone.js conflicts when using Vitest
-- **Maven Integration**: Frontend must be installed via `mvn clean install` for the Java backend to pick up the latest build
-- **Port 4200**: Dev server runs on port 4200; ensure no conflicts with other services
-- **Production Build Output**: Automatically placed in `ui-src/META-INF/resources/` for Maven packaging
+describe('PersonService', () => {
+  let service: PersonService;
+  
+  beforeEach(() => {
+    service = new PersonService(mockHttpClient);
+  });
+  
+  it('should fetch a person', async () => {
+    const result = service.getById('I001');
+    expect(result).toBeDefined();
+  });
+});
+```
+
+### Test Globals
+- `describe` - Define test suite
+- `it` - Define individual test
+- `expect` - Assert condition
+- `beforeEach` - Run before each test
+- `vi` - Vitest API for mocking and spying
+
+### Running Tests
+```bash
+yarn test                              # Run all tests once
+yarn run test-watch                    # Run in watch mode
+yarn test -- PersonService.spec.ts     # Run specific test
+yarn test --coverage                   # Include coverage report
+```
+
+## HTTP Communication
+
+All HTTP requests use the `HttpClient` with credentials enabled:
+```typescript
+this.http.get<T>(url, { withCredentials: true })
+```
+
+### API Integration Points
+- Backend API endpoint: `http://localhost:8080/gedbrowserng`
+- All endpoints require a `db` parameter (database name)
+- Authentication via JWT tokens in HTTP headers
+- CORS is configured to allow credentials
+
+## Building & Deployment
+
+### Production Build
+```bash
+yarn build
+```
+Output: `ui-src/META-INF/resources/` (for Maven packaging into WAR)
+
+### Maven Integration
+The frontend is built as a Maven artifact and packaged into the main gedbrowser WAR file:
+```bash
+# From gedbrowserng-frontend directory
+mvn clean install
+```
+This runs the yarn build as part of Maven's build process.
+
+## Error Handling
+
+Frontend uses RxJS patterns for error handling:
+```typescript
+return this.http.get<T>(url).pipe(
+  catchError(error => {
+    console.error('Error fetching data:', error);
+    return throwError(() => new Error('Failed to fetch'));
+  })
+);
+```
+
+## Development Workflow
+
+1. **Install dependencies**: `yarn install`
+2. **Start dev server**: `yarn start` (port 4200)
+3. **Make changes** and browser auto-reloads
+4. **Run tests**: `yarn test` or `yarn run test-watch`
+5. **Lint code**: `yarn lint`
+6. **Build for production**: `yarn build`
+7. **Install as Maven artifact**: `mvn clean install`
+
+## Related Documentation
+
+- **Top-level Copilot Instructions**: `.github/copilot-instructions.md`
+- **Vitest Migration Guide**: `VITEST_MIGRATION.md`
+- **Main Application Architecture**: Backend and integration docs in root `.github/copilot-instructions.md`
+- **Angular Documentation**: https://angular.io/
+- **Vitest Documentation**: https://vitest.dev/
+- **PrimeNG Components**: https://primeng.org/
+
+## Notes
+
+- Use `yarn` instead of `npm` for all package operations
+- All TypeScript files should follow the strict mode and linting rules
+- Coverage thresholds are enforced; aim for high coverage on new code
+- Standalone components are required; do not use NgModule-based components
+- Use `takeUntil` or explicit unsubscribe to prevent memory leaks
