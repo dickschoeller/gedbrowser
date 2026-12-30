@@ -4931,10 +4931,10 @@ primeicons@8.1.0:
   resolved "https://registry.yarnpkg.com/primeicons/-/primeicons-8.1.0.tgz#94cfb18f529564140bf890183139981ab0359429"
   integrity sha512-IzkmsF957XVhx8wWabeCJ8fzzKQY+zLNrkOo7ta8fr03lC+E6A1EpcRpkP3Q0T/HLhaK9SR+Z4IMybZOT+19EA==
 
-primeng@22.1.6:
-  version "22.1.6"
-  resolved "https://registry.yarnpkg.com/primeng/-/primeng-22.1.6.tgz#0eee674ecd005ad62ad0958686dbc6595c816262"
-  integrity sha512-xnGACbOyH9iXWDcxxGEs6S585aEyQY6nSUh8m+lY37+BWN4J0NRhrbDRBRyROSfVO+gjGOZo4mbDRaQdH4/JDQ==
+primeng@22.1.7:
+  version "22.1.7"
+  resolved "https://registry.yarnpkg.com/primeng/-/primeng-22.1.7.tgz#bc5082cb5eb872791eef6ba50ae004fd42cfc2fc"
+  integrity sha512-9wki7SKgJBXBCubQCeGED0T+jxsAsnou92I+ONzVb2cBrljzz3zFojC1Iig/CtvmJ9j1g6Y+n5XwwrvBVLGoBA==
   dependencies:
     "@primeicons/angular" "^8.0.0"
     "@primeui/license-manager" "^1.0.0"
